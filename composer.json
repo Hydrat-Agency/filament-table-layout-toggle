@@ -6,10 +6,10 @@
         "laravel",
         "filament-table-layout-toggle"
     ],
-    "homepage": "https://github.com/hydrat/filament-table-layout-toggle",
+    "homepage": "https://github.com/Hydrat-Agency/filament-table-layout-toggle",
     "support": {
-        "issues": "https://github.com/hydrat/filament-table-layout-toggle/issues",
-        "source": "https://github.com/hydrat/filament-table-layout-toggle"
+        "issues": "https://github.com/Hydrat-Agency/filament-table-layout-toggle/issues",
+        "source": "https://github.com/Hydrat-Agency/filament-table-layout-toggle"
     },
     "license": "MIT",
     "authors": [
@@ -26,15 +26,15 @@
         "illuminate/contracts": "^11.0|^12.0|^13.0"
     },
     "require-dev": {
+        "larastan/larastan": "^3.0",
         "nunomaduro/collision": "^8.0",
-        "nunomaduro/larastan": "^2.0.1",
-        "orchestra/testbench": "^9.0",
-        "pestphp/pest": "^3.0|^4.0",
-        "pestphp/pest-plugin-arch": "^3.0|^4.0",
-        "pestphp/pest-plugin-laravel": "^3.0|^4.0",
-        "phpstan/extension-installer": "^1.1",
-        "phpstan/phpstan-deprecation-rules": "^1.0",
-        "phpstan/phpstan-phpunit": "^1.0",
+        "orchestra/testbench": "^10.0|^11.0",
+        "pestphp/pest": "^3.0|^4.0|^5.0",
+        "pestphp/pest-plugin-arch": "^3.0|^4.0|^5.0",
+        "pestphp/pest-plugin-laravel": "^3.0|^4.0|^5.0",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan-deprecation-rules": "^2.0",
+        "phpstan/phpstan-phpunit": "^2.0",
         "spatie/laravel-ray": "^1.0"
     },
     "autoload": {
@@ -51,7 +51,7 @@
     "scripts": {
         "post-autoload-dump": "@php ./vendor/bin/testbench package:discover --ansi",
         "analyse": "vendor/bin/phpstan analyse",
-        "test": "vendor/bin/pest",
+        "test": "vendor/bin/pest --no-coverage",
         "test-coverage": "vendor/bin/pest --coverage"
     },
     "config": {

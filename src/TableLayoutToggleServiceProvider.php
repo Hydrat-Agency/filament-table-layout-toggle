@@ -38,7 +38,7 @@ class TableLayoutToggleServiceProvider extends PackageServiceProvider
                     ->publishConfigFile()
                     // ->publishMigrations()
                     // ->askToRunMigrations()
-                    ->askToStarRepoOnGitHub('hydrat/filament-table-layout-toggle');
+                    ->askToStarRepoOnGitHub('Hydrat-Agency/filament-table-layout-toggle');
             });
 
         $configFileName = $package->shortName();

@@ -31,7 +31,7 @@ class Config
     }
 
     /**
-     * @return string<LayoutPersister>
+     * @return class-string<LayoutPersister>
      */
     public static function shouldPersistLayoutUsing(): string
     {
