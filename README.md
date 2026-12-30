@@ -169,6 +169,10 @@ class EntriesTable
 }
 ```
 
+> **Grid columns must be wrapped in a layout component** such as `Stack` or `Split`, while list columns must not. Filament does not render row actions when `contentGrid()` is used with regular columns.
+>
+> Filament does not support `toggleable()` columns inside a layout component, so the column manager is only displayed in the list layout.
+
 Please note that you must use the Layout tools described in the [filament documentation](https://filamentphp.com/docs/4.x/tables/layout#controlling-column-width-using-a-grid) in order for your Grid layout to render correctly. You may also use the `description()` method to print labels above your values.
 
 ```php
@@ -269,6 +273,10 @@ public static function getListTableColumns(): array;
 // Define the columns for the table when displayed in grid layout
 public static function getGridTableColumns(): array;
 ```
+
+> **Grid columns must be wrapped in a layout component** such as `Stack` or `Split`, while list columns must not. Filament does not render row actions when `contentGrid()` is used with regular columns.
+>
+> Filament does not support `toggleable()` columns inside a layout component, so the column manager is only displayed in the list layout.
 
 Please note that you must use the Layout tools described in the [filament documentation](https://filamentphp.com/docs/4.x/tables/layout#controlling-column-width-using-a-grid) in order for your Grid layout to render correctly. You may also use the `description()` method to print labels above your values.
 
@@ -428,7 +436,7 @@ class ListUsers extends Component implements HasForms, HasTable, HasActions
         // customize the persister for this specific table
         $this->layoutPersister
             ->setKey('custom_key'. auth()->id())
-            ->setCacheDriver('redis')
+            ->setCacheStore('redis')
             ->setExpiration(60 * 24 * 7 * 4);
 
         // or create a new persister for this specific table

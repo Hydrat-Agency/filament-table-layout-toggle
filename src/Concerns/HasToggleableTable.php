@@ -71,7 +71,14 @@ trait HasToggleableTable
             $this->tableBuiltForLayout = $this->getLayoutView();
         }
 
-        if (! $this->getTable()->hasColumnsLayout() && blank($this->tableColumns)) {
+        // Filament ignores column toggling in stacked layouts, so its column manager would do nothing.
+        if ($this->getTable()->hasColumnsLayout()) {
+            $this->getTable()->columnManager(false);
+
+            return;
+        }
+
+        if (blank($this->tableColumns)) {
             $this->cachedDefaultTableColumnState = null;
             $this->initTableColumnManager();
         }
@@ -85,7 +92,7 @@ trait HasToggleableTable
     {
         // $this->layoutPersister
         //     ->setKey(...)
-        //     ->setCacheDriver(...)
+        //     ->setCacheStore(...)
         //     ->setExpiration(...);
     }
 
