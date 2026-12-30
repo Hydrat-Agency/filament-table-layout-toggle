@@ -4,6 +4,8 @@
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/hydrat/filament-table-layout-toggle.svg?style=flat-square)](https://packagist.org/packages/hydrat/filament-table-layout-toggle)
 [![Total Downloads](https://img.shields.io/packagist/dt/hydrat/filament-table-layout-toggle.svg?style=flat-square)](https://packagist.org/packages/hydrat/filament-table-layout-toggle)
 [![Filament Version](https://img.shields.io/badge/Filament-4.x-blue.svg?style=flat-square)](https://filamentphp.com/docs/4.x)
+[![Plumb score](https://plumbphp.dev/badges/hydrat/filament-table-layout-toggle/composite.svg)](https://plumbphp.dev/packages/hydrat/filament-table-layout-toggle)
+[![Scanned by Plumb](https://plumbphp.dev/badges/hydrat/filament-table-layout-toggle/scanned.svg)](https://plumbphp.dev/packages/hydrat/filament-table-layout-toggle)
 
 
 This package brings a simple toggle button to Filament tables, allowing end users to switch between Grid and Table layouts on tables. This approach allows mobile users to benefit from the Grid layout, while desktop users can still benefit from Table layout features, such as the table headers, sorting and so on.

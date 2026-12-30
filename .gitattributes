@@ -7,7 +7,7 @@
 /.gitignore             export-ignore
 /.idea                  export-ignore
 /.prettierrc            export-ignore
-/.package-lock.json     export-ignore
+/package-lock.json      export-ignore
 /.editorconfig          export-ignore
 /.php_cs.dist.php       export-ignore
 /.vscode                export-ignore
@@ -18,7 +18,7 @@
 /package.json           export-ignore
 /phpstan-baseline.neon  export-ignore
 /phpstan.neon.dist      export-ignore
-/postcss.config.js      export-ignore
+/postcss.config.cjs     export-ignore
 /phpunit.xml.dist       export-ignore
 /pint.json              export-ignore
 /psalm.xml              export-ignore
