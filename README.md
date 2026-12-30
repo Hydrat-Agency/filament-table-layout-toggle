@@ -1,138 +1,88 @@
-# Filament plugin adding a toggle button to tables, allowing users to switch between Grid and Table layouts.
+![Table layout toggle: switch any Filament table between list and grid](https://raw.githubusercontent.com/Hydrat-Agency/filament-table-layout-toggle/main/art/cover.jpg)
 
-[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
+# Table Layout Toggle for Filament
+
 [![Latest Version on Packagist](https://img.shields.io/packagist/v/hydrat/filament-table-layout-toggle.svg?style=flat-square)](https://packagist.org/packages/hydrat/filament-table-layout-toggle)
 [![Total Downloads](https://img.shields.io/packagist/dt/hydrat/filament-table-layout-toggle.svg?style=flat-square)](https://packagist.org/packages/hydrat/filament-table-layout-toggle)
-[![Filament Version](https://img.shields.io/badge/Filament-4.x-blue.svg?style=flat-square)](https://filamentphp.com/docs/4.x)
+[![Filament Version](https://img.shields.io/badge/Filament-4.x%20%7C%205.x-blue.svg?style=flat-square)](https://filamentphp.com)
+[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
 [![Plumb score](https://plumbphp.dev/badges/hydrat/filament-table-layout-toggle/composite.svg)](https://plumbphp.dev/packages/hydrat/filament-table-layout-toggle)
 [![Scanned by Plumb](https://plumbphp.dev/badges/hydrat/filament-table-layout-toggle/scanned.svg)](https://plumbphp.dev/packages/hydrat/filament-table-layout-toggle)
 
+Add a button to your Filament tables that lets users switch between a **list** and a **grid** layout. The list keeps headers and sorting close at hand on desktop, while the grid is easier to read on mobile.
 
-This package brings a simple toggle button to Filament tables, allowing end users to switch between Grid and Table layouts on tables. This approach allows mobile users to benefit from the Grid layout, while desktop users can still benefit from Table layout features, such as the table headers, sorting and so on.
+- Works in panels and in standalone tables
+- Remembers each user's choice, in local storage or in your cache
+- Can start mobile visitors on the grid
+- Lets you place, restyle or replace the toggle button
 
-> Big shoutout to [awcodes/filament-curator](https://github.com/awcodes/filament-curator), which implemented the toggle feature first on their package. This package is mainly an extraction of the feature so that it can be used in any project, and some other adding such as saving the selected layout in the cache or local storage.
+| List | Grid |
+| --- | --- |
+| ![A table in list layout](https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/72035a42-4439-4317-9266-e4a6cd1a757a) | ![The same table in grid layout](https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/56d0ecc8-07b9-459a-b045-c5916adfa703) |
+
+[Watch the demo video](https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/b177a0fd-d263-4054-a05f-e6a597554d0f)
+
+## Contents
+
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Standalone tables](#standalone-tables)
+- [Configuration](#configuration)
+- [Customization](#customization)
+- [Troubleshooting](#troubleshooting)
 
 ## Requirements
 
-- **PHP**: 8.2+
-- **Laravel**: 11.28+
-- **Filament**: 4.2+||^5.x
-- **Tailwind CSS**: 4.0+ (if using custom theme CSS)
+- PHP 8.2+
+- Laravel 11.28+
+- Filament 4.2+ or 5.x
 
+## Quick start
 
-- [Screenshots](#screenshots)
-- [Installation](#installation)
-- [Usage](#usage)
-  - [Panels](#usage_panels)
-  - [Standalone tables](#usage_standalone_tables)
-- [Configuration](#configuration)
-  - [Layout persister](#configuration_persister)
-  - [Auto mobile layout](#configuration_auto_mobile_layout)
-  - [Per-table settings](#configuration_per_table_settings)
-  - [Using own action](#configuration_own_action)
-- [Changelog](#changelog)
-- [Migration guide](#migration_guide)
-- [Contributing](#contributing)
-- [Security](#security)
-- [Credits](#credits)
-- [License](#license)
+These steps are for tables inside a Filament panel. For tables outside a panel, see [Standalone tables](#standalone-tables).
 
-
-<a name="screenshots"></a>
-
-## Screenshots
-
-**Video capture**
-
-https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/b177a0fd-d263-4054-a05f-e6a597554d0f
-
-**Screen capture**
-
-![screenshot_table](https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/72035a42-4439-4317-9266-e4a6cd1a757a)
-![screenshot_grid](https://github.com/Hydrat-Agency/filament-table-layout-toggle/assets/11785727/56d0ecc8-07b9-459a-b045-c5916adfa703)
-
-
-
-<a name="usage_auth_multi_account"></a>
-
-## Installation
-
-You can install the package via composer:
+### 1. Install the package
 
 ```bash
-composer require hydrat/filament-table-layout-toggle:^4.0
+composer require hydrat/filament-table-layout-toggle
 ```
 
-Optionally, you can publish the views using
-
-```bash
-php artisan vendor:publish --tag="table-layout-toggle-views"
-```
-
-If you are using this package outside of filament panels (standalone tables), you should publish the configuration file :
-
-```bash
-php artisan vendor:publish --tag="table-layout-toggle-config"
-```
-
-If using panels, this configuration file **WILL NOT** be read by the plugin, as the configuration happens on the plugin registration itself.
-
-
-<a name="usage"></a>
-
-## Usage
-
-Please chose the appropriate section for your use case ([Panels](#usage_panels) or [Standalone tables](#usage_standalone_tables)).
-
-
-<a name="usage_panels"></a>
-
-### Panels
-
-First, register the plugin on your Filament panel :
+### 2. Register the plugin
 
 ```php
+use Filament\Panel;
 use Hydrat\TableLayoutToggle\TableLayoutTogglePlugin;
 
 public function panel(Panel $panel): Panel
 {
     return $panel
         ->plugins([
-            TableLayoutTogglePlugin::make()
-                ->setDefaultLayout('grid') // default layout for user seeing the table for the first time
-                ->persistLayoutUsing(
-                    persister: \Hydrat\TableLayoutToggle\Persisters\LocalStoragePersister::class, // chose a persister to save the layout preference of the user
-                    cacheStore: 'redis', // optional, change the cache store for the Cache persister
-                    cacheTtl: 60 * 24, // optional, change the cache time for the Cache persister
-                )
-                ->shareLayoutBetweenPages(false) // allow all tables to share the layout option for this user
-                ->displayToggleAction() // used to display the toggle action button automatically
-                ->toggleActionHook('tables::toolbar.search.after') // chose the Filament view hook to render the button on
-                ->listLayoutButtonIcon('heroicon-o-list-bullet')
-                ->gridLayoutButtonIcon('heroicon-o-squares-2x2')
-                ->enableAutoMobileLayout(), // automatically use grid layout for mobile users with no saved preference
+            TableLayoutTogglePlugin::make(),
         ]);
 }
 ```
 
-Read more about the Layout persister and the configuration options in the [Configuration](#configuration) section.
+### 3. Add the trait to the page
 
-> Please note that all those configurations are optional, and have default values, which means you can omit them if you don't need to change the default behavior.
-
-Then, on the component containing the table (ListRecord, ManageRelatedRecords, ...), you can use the `HasToggleableTable` trait :
+Use it on the component that holds the table, such as a `ListRecords` or `ManageRelatedRecords` page, a relation manager or a table widget.
 
 ```php
+use Filament\Resources\Pages\ListRecords;
 use Hydrat\TableLayoutToggle\Concerns\HasToggleableTable;
 
-class MyListRecords extends ListRecords
+class ListEntries extends ListRecords
 {
     use HasToggleableTable;
 }
 ```
 
-Finally, you need to configure your table so it dynamically sets the schema based on the selected layout. This is typically done on the resource's Table class (eg: `App\Filament\Resources\Entries\Tables`) :
+### 4. Define both layouts
 
 ```php
+use Filament\Tables\Columns\Layout\Split;
+use Filament\Tables\Columns\Layout\Stack;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
 
 class EntriesTable
 {
@@ -148,378 +98,257 @@ class EntriesTable
                     : static::getListTableColumns()
             )
             ->contentGrid(
-                fn () => $livewire->isListLayout()
-                    ? null
-                    : [
-                        'md' => 2,
-                        'lg' => 3,
-                        'xl' => 4,
-                    ]
-            )
-            ->filters([
-                //
-            ]);
+                fn () => $livewire->isGridLayout()
+                    ? ['md' => 2, 'lg' => 3, 'xl' => 4]
+                    : null
+            );
     }
 
-    // Define the columns for the table when displayed in list layout
-    public static function getListTableColumns(): array;
-
-    // Define the columns for the table when displayed in grid layout
-    public static function getGridTableColumns(): array;
-}
-```
-
-> **Grid columns must be wrapped in a layout component** such as `Stack` or `Split`, while list columns must not. Filament does not render row actions when `contentGrid()` is used with regular columns.
->
-> Filament does not support `toggleable()` columns inside a layout component, so the column manager is only displayed in the list layout.
-
-Please note that you must use the Layout tools described in the [filament documentation](https://filamentphp.com/docs/4.x/tables/layout#controlling-column-width-using-a-grid) in order for your Grid layout to render correctly. You may also use the `description()` method to print labels above your values.
-
-```php
-use Filament\Tables\Columns\Layout\Split;
-use Filament\Tables\Columns\Layout\Stack;
-use Filament\Tables\Columns\TextColumn;
-
-public static function getGridTableColumns(): array
-{
-    return [
-        // Make sure to stack your columns together
-        Stack::make([
-
+    // List: regular columns
+    public static function getListTableColumns(): array
+    {
+        return [
             TextColumn::make('status')->badge(),
+            TextColumn::make('customer')->searchable()->sortable(),
+            TextColumn::make('owner.name')->searchable()->toggleable(),
+        ];
+    }
 
-            // You may group columns together using the Split layout, so they are displayed side by side
-            Split::make([
-                TextColumn::make('customer')
-                    ->description(__('Customer'), position: 'above')
-                    ->searchable(),
+    // Grid: columns wrapped in Stack or Split
+    public static function getGridTableColumns(): array
+    {
+        return [
+            Stack::make([
+                TextColumn::make('status')->badge(),
 
-                TextColumn::make('owner.name')
-                    ->description(__('Owner'), position: 'above')
-                    ->searchable(),
-            ]),
+                Split::make([
+                    TextColumn::make('customer')
+                        ->description(__('Customer'), position: 'above')
+                        ->searchable(),
 
-        ])->space(3)->extraAttributes([
-            'class' => 'pb-2',
-        ]),
-    ];
+                    TextColumn::make('owner.name')
+                        ->description(__('Owner'), position: 'above')
+                        ->searchable(),
+                ]),
+            ])->space(3),
+        ];
+    }
 }
 ```
 
+> [!IMPORTANT]
+> Wrap **grid** columns in a layout component such as `Stack` or `Split`, and leave **list** columns unwrapped. Filament hides row actions when a grid uses unwrapped columns.
 
-<a name="usage_standalone_tables"></a>
+A grid has no column headers, so `description()` is a handy way to label values. See [table layouts](https://filamentphp.com/docs/5.x/tables/layout) in the Filament documentation for more options.
 
-### Standalone tables
+## Standalone tables
 
-You can manage the plugin settings via the published configuration file.
-The options are self-documented, and should be pretty straightforward to use.
+Outside a panel, settings come from a configuration file instead of the plugin. [Install the package](#1-install-the-package), then publish it:
 
-Then, on the component containing the table, you can use the `HasToggleableTable` trait :
+```bash
+php artisan vendor:publish --tag="table-layout-toggle-config"
+```
+
+Add the trait to your Livewire component, then [define both layouts](#4-define-both-layouts) in its `table()` method:
 
 ```php
-namespace App\Livewire\Users;
-
 use Hydrat\TableLayoutToggle\Concerns\HasToggleableTable;
 
-class ListUsers extends Component implements HasForms, HasTable, HasActions
+class ListUsers extends Component implements HasActions, HasSchemas, HasTable
 {
-    use InteractsWithTable;
+    use HasToggleableTable;
     use InteractsWithActions;
-    use InteractsWithForms;
-    use HasToggleableTable; // <-- Add this line
+    use InteractsWithSchemas;
+    use InteractsWithTable;
 }
 ```
 
-If you plan to persist the layout in the local storage, you must also change your view to include the needed assets :
+The default persister keeps the layout in local storage. For that to work outside a panel, include its view inside your component's root element:
 
 ```blade
-[...]
-{{ $this->table }}
+<div>
+    {{ $this->table }}
 
-{{ $this->renderLayoutViewPersister() }} <-- Add this line
+    @include('table-layout-toggle::layout-view-persister', [
+        'persistEnabled' => true,
+        'persistKey' => $this->layoutPersister->getKey(),
+    ])
+</div>
 ```
 
-Finally, you need to configure your table so it dynamically sets the schema based on the selected layout. This is typically done on the component's `table()` method :
-
-```php
-public static function table(Table $table): Table
-{
-    /** @var \Hydrat\TableLayoutToggle\Concerns\HasToggleableTable $livewire */
-    $livewire = $table->getLivewire();
-
-    return $table
-        ->columns(
-            $livewire->isGridLayout()
-                ? static::getGridTableColumns()
-                : static::getListTableColumns()
-        )
-        ->contentGrid(
-            fn () => $livewire->isListLayout()
-                ? null
-                : [
-                    'md' => 2,
-                    'lg' => 3,
-                    'xl' => 4,
-                ]
-        )
-        ->filters([
-            //
-        ]);
-}
-
-// Define the columns for the table when displayed in list layout
-public static function getListTableColumns(): array;
-
-// Define the columns for the table when displayed in grid layout
-public static function getGridTableColumns(): array;
-```
-
-> **Grid columns must be wrapped in a layout component** such as `Stack` or `Split`, while list columns must not. Filament does not render row actions when `contentGrid()` is used with regular columns.
->
-> Filament does not support `toggleable()` columns inside a layout component, so the column manager is only displayed in the list layout.
-
-Please note that you must use the Layout tools described in the [filament documentation](https://filamentphp.com/docs/4.x/tables/layout#controlling-column-width-using-a-grid) in order for your Grid layout to render correctly. You may also use the `description()` method to print labels above your values.
-
-```php
-use Filament\Tables\Columns\Layout\Split;
-use Filament\Tables\Columns\Layout\Stack;
-use Filament\Tables\Columns\TextColumn;
-
-public static function getGridTableColumns(): array
-{
-    return [
-        // Make sure to stack your columns together
-        Stack::make([
-
-            TextColumn::make('status')->badge(),
-
-            // You may group columns together using the Split layout, so they are displayed side by side
-            Split::make([
-                TextColumn::make('customer')
-                    ->description(__('Customer'), position: 'above')
-                    ->searchable(),
-
-                TextColumn::make('owner.name')
-                    ->description(__('Owner'), position: 'above')
-                    ->searchable(),
-            ]),
-
-        ])->space(3)->extraAttributes([
-            'class' => 'pb-2',
-        ]),
-    ];
-}
-```
-
-
-<a name="configuration"></a>
+You don't need this with the cache persister.
 
 ## Configuration
 
-<a name="configuration_persister"></a>
+Every option has a default, so set only what you want to change. Panels use the plugin methods; standalone tables use the keys in `config/table-layout-toggle.php`. Panels ignore the configuration file once the plugin is registered.
 
-### Layout persister
+| Plugin method | Configuration key | Default | What it does |
+| --- | --- | --- | --- |
+| `setDefaultLayout()` | `default_layout` | `'list'` | Layout shown before the user makes a choice: `'list'` or `'grid'` |
+| `enableAutoMobileLayout()` | `auto_mobile_layout` | off | Starts mobile visitors on the grid |
+| `persistLayoutUsing()` | `persist.persister`, `persist.cache` | local storage | How the user's choice is saved |
+| `shareLayoutBetweenPages()` | `persist.share_between_pages` | off | Uses one choice for all tables |
+| `displayToggleAction()` | `toggle_action.enabled` | on | Shows the toggle button automatically |
+| `toggleActionHook()` | `toggle_action.position` | `'tables::toolbar.search.after'` | [Render hook](https://filamentphp.com/docs/5.x/advanced/render-hooks) where the button appears |
+| `listLayoutButtonIcon()` | `toggle_action.list_icon` | `'heroicon-s-list-bullet'` | Icon that switches to the list |
+| `gridLayoutButtonIcon()` | `toggle_action.grid_icon` | `'heroicon-s-squares-2x2'` | Icon that switches to the grid |
 
-The plugin proposes several persister classes to save the layout preference of the user :
+For example:
 
 ```php
-Hydrat\TableLayoutToggle\Persisters\LocalStoragePersister::class  # Save the layout in the local storage
-Hydrat\TableLayoutToggle\Persisters\CachePersister::class         # Save the layout in the application cache
-Hydrat\TableLayoutToggle\Persisters\DisabledPersister::class      # Do not persist the layout
+TableLayoutTogglePlugin::make()
+    ->setDefaultLayout('grid')
+    ->shareLayoutBetweenPages()
+    ->enableAutoMobileLayout()
 ```
 
-The cache persister has several options, which you can toggle using the `persistLayoutUsing` method if using the Plugin in panels, or by changing the configuration file if using standalone tables.
+Mobile detection uses the browser's `User-Agent` header, and a saved choice always takes priority.
+
+### Remembering the layout
+
+| Persister | Where the choice is saved |
+| --- | --- |
+| `LocalStoragePersister` (default) | The user's browser |
+| `CachePersister` | Your application cache |
+| `DisabledPersister` | Nowhere |
+
+The cache persister also accepts a store and a lifetime in minutes, which defaults to one week:
 
 ```php
-// Plugin registration
+use Hydrat\TableLayoutToggle\Persisters\CachePersister;
+
 TableLayoutTogglePlugin::make()
     ->persistLayoutUsing(
-        persister: Persisters\CachePersister::class,
-        cacheStore: 'redis', // change storage to redis
-        cacheTtl: 60 * 24 * 7 * 4, // change ttl to 1 month
-    );
+        persister: CachePersister::class,
+        cacheStore: 'redis',
+        cacheTtl: 60 * 24 * 28, // 4 weeks
+    )
+```
 
-// Configuration file
-'persister' => Persisters\CachePersister::class,
+The same settings in the configuration file:
 
-'cache' => [
-    'storage' => 'redis', // change storage to redis
+```php
+'persist' => [
+    'persister' => CachePersister::class,
 
-    'time' => 60 * 24 * 7 * 4, // change ttl to 1 month
+    'cache' => [
+        'store' => 'redis',
+        'time' => 60 * 24 * 28, // 4 weeks
+    ],
 ],
 ```
 
-You can also create your own persister by implementing the  the `LayoutPersister` contract.
-The `AbstractPersister` class provides some default implementation which can be overridden if needed.
+## Customization
+
+### Change settings for one table
+
+Override these methods in the component that uses `HasToggleableTable`:
 
 ```php
-<?php
+class ListUsers extends ListRecords
+{
+    use HasToggleableTable;
 
+    public function getDefaultLayoutView(): string
+    {
+        return 'grid';
+    }
+
+    // setCacheStore() and setExpiration() need the cache persister
+    public function configurePersister(): void
+    {
+        $this->layoutPersister
+            ->setKey('users_table_'.auth()->id())
+            ->setCacheStore('redis')
+            ->setExpiration(60 * 24 * 28);
+    }
+}
+```
+
+### Use your own toggle button
+
+Turn off the automatic button:
+
+```php
+TableLayoutTogglePlugin::make()
+    ->displayToggleAction(false)
+```
+
+Then add the provided action wherever you need it, and customize it like any Filament action:
+
+```php
+use Hydrat\TableLayoutToggle\Facades\TableLayoutToggle;
+
+// Above the table
+$table->headerActions([
+    TableLayoutToggle::getToggleViewAction(compact: true),
+]);
+
+// In the page header
+protected function getHeaderActions(): array
+{
+    return [
+        TableLayoutToggle::getToggleViewAction()
+            ->hiddenLabel(false)
+            ->label('Toggle layout'),
+    ];
+}
+```
+
+### Create a persister
+
+Extend `AbstractPersister` to save the choice somewhere else, such as on the user model:
+
+```php
 namespace App\Filament\Persisters;
 
-use Hydrat\TableLayoutToggle\Persisters;
-use Hydrat\TableLayoutToggle\Contracts\LayoutPersister;
+use Hydrat\TableLayoutToggle\Persisters\AbstractPersister;
 
-class CustomPersister extends AbstractPersister implements LayoutPersister
+class UserPersister extends AbstractPersister
 {
     public function setState(string $layoutState): self
     {
-        persisterSetState($this->getKey(), $layoutState);
+        auth()->user()->update(['table_layout' => $layoutState]);
 
         return $this;
     }
 
     public function getState(): ?string
     {
-        return persisterGetState($this->getKey());
-    }
-
-    public function onComponentBoot(): void
-    {
-        // add filament hooks to render a custom view or so...
+        return auth()->user()->table_layout;
     }
 }
 ```
 
-You can access the Livewire component using `$this->component`.
+Pass the class to `persistLayoutUsing()`. Inside it, `$this->component` is the Livewire component and `$this->getKey()` is a key for the current user and table. You can also override `onComponentBoot()` and `onComponentBooted()`.
 
+### Publish the views
 
-<a name="configuration_auto_mobile_layout"></a>
-
-### Auto mobile layout
-
-When enabled, the grid layout is automatically applied for users visiting from a mobile device, **but only if they have no previously saved layout preference**. Once the user manually switches the layout, their choice is persisted as usual.
-
-Detection is based on the `User-Agent` header sent by the browser.
-
-**Panel plugin:**
-
-```php
-TableLayoutTogglePlugin::make()
-    ->enableAutoMobileLayout() // pass false to disable
+```bash
+php artisan vendor:publish --tag="table-layout-toggle-views"
 ```
 
-**Standalone tables (configuration file):**
+## Troubleshooting
 
-```php
-'auto_mobile_layout' => true,
-```
+**Row actions are missing.** Your grid columns aren't wrapped in `Stack` or `Split`, or your list and grid methods are swapped. See [Define both layouts](#4-define-both-layouts).
 
+**The column picker disappears in the grid.** This is expected: Filament can't toggle columns inside a layout component. Use `toggleable()` on list columns only.
 
-<a name="configuration_per_table_settings"></a>
-
-### Change settings per-table
-
-You may need to tweak some settings for a specific table only. This can be done by overriding the default methods provided by this package in the component you are using the `HasToggleableTable` trait in :
-
-```php
-namespace App\Livewire\Users;
-
-class ListUsers extends Component implements HasForms, HasTable, HasActions
-{
-    use HasToggleableTable;
-
-    /**
-     * Set the default layout for this table, when the user sees it for the first time.
-     */
-    public function getDefaultLayoutView(): string
-    {
-        return 'grid';
-    }
-
-    /**
-     * Modify the persister configuration,
-     * or initialize a new one for this component.
-     */
-    public function configurePersister(): void
-    {
-        // customize the persister for this specific table
-        $this->layoutPersister
-            ->setKey('custom_key'. auth()->id())
-            ->setCacheStore('redis')
-            ->setExpiration(60 * 24 * 7 * 4);
-
-        // or create a new persister for this specific table
-        $this->layoutPersister = new CustomPersister($this);
-    }
-}
-```
-
-
-<a name="configuration_own_action"></a>
-
-### Using own action
-
-If you rather use your own action instead of the default one, you should first disable it on the plugin registration :
-
-```php
-$panel
-    ->plugins([
-      TableLayoutTogglePlugin::make()
-          ->displayToggleAction(false),
-    ])
-```
-
-Then, you can get and extend base `Action` or `TableAction` from the provided helper :
-
-```php
-use Hydrat\TableLayoutToggle\Facades\TableLayoutToggle;
-
-# eg: Display action on top of the table :
-return $table
-    ->columns(...)
-    ->headerActions([
-        TableLayoutToggle::getToggleViewTableAction(compact: true),
-    ]);
-
-# eg: As Filament page header action :
-protected function getHeaderActions(): array
-{
-    return [
-        TableLayoutToggle::getToggleViewAction(compact: false)
-            ->hiddenLabel(false)
-            ->label('Toggle layout'),
-    ];
-}
-
-```
-
-<a name="changelog"></a>
-
-## Changelog
-
-Please see [CHANGELOG](CHANGELOG.md) for more information on what has changed recently.
-
-<a name="migration_guide"></a>
-
-## Migration guide
-
-Please see [MIGRATION](MIGRATION.md) for more information on what has changed recently.
-
-<a name="contributing"></a>
+**A standalone table forgets its layout.** Include the persister view shown in [Standalone tables](#standalone-tables).
 
 ## Contributing
 
-Please see [CONTRIBUTING](.github/CONTRIBUTING.md) for details.
+Contributions are welcome. Please read the [contribution guide](.github/CONTRIBUTING.md) first, and see the [releases](https://github.com/Hydrat-Agency/filament-table-layout-toggle/releases) for recent changes.
 
-
-<a name="security"></a>
-
-## Security Vulnerabilities
-
-Please review [our security policy](../../security/policy) on how to report security vulnerabilities.
-
-
-<a name="credits"></a>
+To report a security issue, follow the [security policy](.github/SECURITY.md) instead of opening an issue.
 
 ## Credits
 
-- [Thomas](https://github.com/Hydrat)
-- [All Contributors](../../contributors)
+- [Thomas Georgel](https://github.com/tgeorgel)
+- [All contributors](https://github.com/Hydrat-Agency/filament-table-layout-toggle/graphs/contributors)
 
-
-<a name="license"></a>
+The toggle was first built in [awcodes/filament-curator](https://github.com/awcodes/filament-curator). This package extracts it for use in any project and adds saved layouts.
 
 ## License
 
-The MIT License (MIT). Please see [License File](LICENSE.md) for more information.
+Released under the [MIT License](LICENSE.md).
